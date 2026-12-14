@@ -8,6 +8,7 @@ __pycache__/
 *.log
 *.tmp
 oais/Data/
+!oais/Data/coordinate_data/34/34/34/34/34.json
 oais/Exports/sticky_notes/
 
 # Local conversation import sandbox
