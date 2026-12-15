@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+Data/coordinate_data/*
+!Data/coordinate_data/.gitkeep

@@ -123,6 +123,117 @@ class StickyNoteEngine:
         self._lock = RLock()
 
 
+    # Spatial Sticky Notes are external traversal descriptors, not command logs.
+    SPATIAL_COLLECTION = "sticky_notes_spatial"
+    SPATIAL_OBJECT = "spatial_sticky_note"
+
+    @staticmethod
+    def validate_spatial_path(path):
+        """Normalize a portable external path; never execute it or move a counter."""
+        if not isinstance(path, dict):
+            raise ValueError("Expected a spatial path dictionary.")
+        path = deepcopy(path)
+        # Legacy descriptors may contain a filesystem identity. Ignore it without
+        # rewriting the stored object; paths are independent of their application.
+        path.pop("target_space", None)
+        def coordinate(value):
+            if not isinstance(value, str):
+                raise ValueError("Coordinates must be six-digit strings.")
+            return " ".join(map(str, Counter.parse_coordinate(value)))
+        if path.get("storage") == "ordered_coordinates_v1":
+            points = path.get("points")
+            if not isinstance(points, list) or not points:
+                raise ValueError("Select at least one coordinate.")
+            path["points"] = [coordinate(point) for point in points]
+        elif path.get("storage") == "functional_path_v1":
+            path["origin"] = coordinate(path.get("origin"))
+            if type(path.get("universe", 0)) is not int or path.get("universe", 0) != 0:
+                raise ValueError("Spatial storage currently supports universe zero only.")
+            path["universe"] = 0
+            definition = path.get("definition")
+            expression_for_definition(definition)
+            start, end = path.get("start_step"), path.get("end_step")
+            origin = address_to_integer(path["origin"])
+            for step in (start, end):
+                index = origin + evaluate_offset(definition, step)
+                if integer_to_address(index)[1] != 0:
+                    raise ValueError("Functional path endpoint is outside universe zero.")
+            if abs(end-start) > 10000:
+                raise ValueError("A spatial functional segment is limited to 10,000 steps in this release.")
+            # Verify intermediate steps too, including nonmonotonic custom functions.
+            for step in range(min(start, end)+1, max(start, end)):
+                if integer_to_address(origin + evaluate_offset(definition, step))[1] != 0:
+                    raise ValueError("Functional path crosses the universe boundary.")
+        else:
+            raise ValueError("Unsupported spatial path representation.")
+        json.dumps(path, allow_nan=False)
+        return path
+
+    def list_spatial_paths(self):
+        """A lightweight index of (OAIS coordinate, title), not payloads."""
+        data = self.data_manager.load_terminal_data(self.terminal_id, self.SPATIAL_COLLECTION)
+        notes = data.get("notes", [])
+        if not isinstance(notes, list) or any(not isinstance(n, dict) or
+                set(n) != {"coordinate", "title"} or not isinstance(n["title"], str)
+                or not isinstance(n["coordinate"], str) for n in notes):
+            raise ValueError("Malformed spatial Sticky Note index.")
+        return deepcopy(notes)
+
+    def save_spatial_path(self, title, path, *, storage_coordinate=None):
+        """Save one descriptor in OAIS, then publish its title/coordinate pointer."""
+        if not isinstance(title, str) or not title.strip():
+            raise ValueError("A Sticky Note title is required.")
+        title = title.strip()
+        path = self.validate_spatial_path(path)
+        if storage_coordinate is None and self.counter.universes != 0:
+            raise ValueError("OAIS storage coordinate must be in universe zero.")
+        coordinate = self.data_manager.coordinate_string(
+            self.counter.get_counters() if storage_coordinate is None else storage_coordinate)
+        ref = {"coordinate": coordinate, "title": title}
+        dm = self.data_manager
+        with self._lock:
+            notes = self.list_spatial_paths()
+            if ref in notes:
+                raise ValueError("A Sticky Note with this title already exists at this OAIS coordinate.")
+            _, file = dm.coordinate_location(coordinate)
+            data = dm._load_block_file(file)
+            node = data.get(coordinate, {})
+            if not isinstance(node, dict) or not isinstance(node.get("objects", {}), dict):
+                raise ValueError("Malformed OAIS coordinate node; original preserved.")
+            bucket = node.get("objects", {}).get(self.SPATIAL_OBJECT, [])
+            if not isinstance(bucket, list) or any(not isinstance(item, dict) for item in bucket):
+                raise ValueError("Malformed spatial object bucket; original preserved.")
+            existing = [item for item in bucket if item.get("id") == title]
+            record = {"title": title, "path": path}
+            if existing:
+                # Retry an interrupted index publication only if the payload is identical.
+                if (len(existing) != 1 or existing[0].get("title") != title or
+                        self.validate_spatial_path(existing[0].get("path")) != path):
+                    raise ValueError("An unindexed or conflicting payload already occupies this title.")
+            else:
+                dm.save_object(coordinate, self.SPATIAL_OBJECT, title, record)
+            dm.save_terminal_data(self.terminal_id, self.SPATIAL_COLLECTION, {"notes": notes + [ref]})
+        return deepcopy(ref)
+
+    def read_spatial_path(self, coordinate, title):
+        """Recover one indexed descriptor by exact coordinate and title."""
+        coordinate = self.data_manager.coordinate_string(coordinate)
+        ref = {"coordinate": coordinate, "title": title}
+        if ref not in self.list_spatial_paths():
+            raise KeyError("Spatial Sticky Note is not indexed.")
+        _, file = self.data_manager.coordinate_location(coordinate)
+        data = self.data_manager._load_block_file(file)
+        node = data.get(coordinate, {})
+        if not isinstance(node, dict) or not isinstance(node.get("objects", {}), dict):
+            raise ValueError("Malformed spatial Sticky Note coordinate.")
+        bucket = node.get("objects", {}).get(self.SPATIAL_OBJECT, [])
+        if not isinstance(bucket, list):
+            raise ValueError("Malformed spatial Sticky Note bucket.")
+        matches = [item for item in bucket if isinstance(item, dict) and item.get("id") == title]
+        if len(matches) != 1 or matches[0].get("title") != title:
+            raise ValueError("Spatial Sticky Note payload missing or ambiguous.")
+        return self.validate_spatial_path(matches[0].get("path"))
+
     # ==========================================================
     # RECORDING LIFECYCLE
     # ==========================================================

@@ -1,3 +1,4 @@
+# Python and local development
 __pycache__/
 *.py[cod]
 .pytest_cache/
@@ -7,9 +8,31 @@ __pycache__/
 !.env.example
 *.log
 *.tmp
-oais/Data/
-!oais/Data/coordinate_data/34/34/34/34/34.json
-oais/Exports/sticky_notes/
 
-# Local conversation import sandbox
+# Runtime data; preserve only intentional Kaus seed blocks.
+/oais/Data/*
+!/oais/Data/coordinate_data/
+/oais/Data/coordinate_data/**
+!/oais/Data/coordinate_data/34/
+!/oais/Data/coordinate_data/34/34/
+!/oais/Data/coordinate_data/34/34/34/
+!/oais/Data/coordinate_data/34/34/34/34/
+!/oais/Data/coordinate_data/34/34/34/34/34.json
+/Base/Base_Data/*
+!/Base/Base_Data/coordinate_data/
+/Base/Base_Data/coordinate_data/**
+!/Base/Base_Data/coordinate_data/34/
+!/Base/Base_Data/coordinate_data/34/34/
+!/Base/Base_Data/coordinate_data/34/34/34/
+!/Base/Base_Data/coordinate_data/34/34/34/34/
+!/Base/Base_Data/coordinate_data/34/34/34/34/34.json
+/Spacecraft/Data/*
+!/Spacecraft/Data/coordinate_data/
+/Spacecraft/Data/coordinate_data/*
+!/Spacecraft/Data/coordinate_data/.gitkeep
+/oais/Exports/sticky_notes/
+
+# Disposable demo/import roots
+/demo_memory/
 /test_data/
+/test-data/

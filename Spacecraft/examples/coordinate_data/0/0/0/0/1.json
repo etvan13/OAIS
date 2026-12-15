@@ -1,0 +1,13 @@
+{
+    "1 1 0 0 0 0": {
+        "messages": [
+            {
+                "coordinate": "1 1 0 0 0 0",
+                "title": "Outer marker",
+                "message": "C2 branch 1 contains this C1=1 address.",
+                "on_list": false,
+                "data": {}
+            }
+        ]
+    }
+}

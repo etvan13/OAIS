@@ -5,8 +5,8 @@
 From the OAIS repository root (no extra packages required):
 
 ```sh
-python helpers/conversation_importer.py "path/to/conversation.json"
-python helpers/conversation_importer.py --directory "path/to/Sorted_Claude_Data"
+python tools/conversation_importer.py "path/to/conversation.json"
+python tools/conversation_importer.py --directory "path/to/Sorted_Claude_Data"
 ```
 
 The input must be full normalized JSON snapshots, not the staging/appending delta files. A single file is the recommended first test. Use `--data-dir` to isolate a test import, e.g. `--data-dir ./test_data` (do not commit that directory to Git). The default terminal ID is `base` to match `python main.py`; use `--terminal-id oais_standalone` with `python main.py --connection standalone`.
@@ -14,7 +14,7 @@ The input must be full normalized JSON snapshots, not the staging/appending delt
 The same OAIS data directory must be used by both importer and terminal. For an isolated test:
 
 ```sh
-python helpers/conversation_importer.py "conversation.json" --data-dir ./test_data
+python tools/conversation_importer.py "conversation.json" --data-dir ./test_data
 python main.py --data-dir ./test_data
 ```
 
@@ -67,7 +67,7 @@ The save operation reconstructs progression from the captured start using an ind
 
 ```sh
 python -m pytest -q tests/test_typed_data_paths.py
-python -m pytest -q tests --ignore=tests/legacy --ignore=tests/test_prune_legacy_poles_v12.py
+python -m pytest -q tests --ignore=tests/legacy
 ```
 
 The legacy directory targets outdated APIs, and `test_prune_legacy_poles_v12.py` imports a utility not present in the provided archive. Existing filename assertions and the rollback mock were updated for the requested command collection rename.

@@ -50,6 +50,10 @@ class ReplayEngine:
         return self._reader().load_path(identifier, block_type=block_type,
                                         include_legacy=include_legacy)
 
+    def read_spatial_path(self, coordinate, title):
+        """Recover an external traversal descriptor without moving any counter."""
+        return self._reader().read_spatial_path(coordinate, title)
+
     def list_notes(self, block_type="command", *, query="", page=1, limit=20):
         result = self.browse(block_type, query=query, page=page, limit=limit)
         self.browser_type, self.browser_query = block_type, query

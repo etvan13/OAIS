@@ -1080,10 +1080,8 @@ class DataManager:
             return None
 
     def _load_or_create_json(self, json_path):
-        data = self._load_json(json_path)
-        if isinstance(data, dict):
-            return data
-        return {}
+        # Never replace malformed existing JSON with a new empty dictionary.
+        return self._load_block_file(json_path)
 
     def _write_json(self, json_path, json_data, sort_coordinates=True):
         """

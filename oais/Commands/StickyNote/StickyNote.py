@@ -61,9 +61,24 @@ class StickyNote:
                 "  list [type] [page]  Browse saved paths (all, commands, conversations, text, files)\n"
                 "  search <title>      Search saved note titles\n"
                 "  read <title>  Read saved information (commands also support replay)\n"
+                "  paths         List external spatial Sticky Notes\n"
+                "  pathread N    Inspect spatial Sticky Note by list number\n"
                 "  clear         Discard the temporary path\n"
                 "  exit          Return to the terminal"
             )
+
+        if action in ("paths", "pathread"):
+            import json
+            try:
+                notes = self.engine.list_spatial_paths()
+                if action == "paths":
+                    return "\n".join(f"{i}. {n['title']} [{n['coordinate']}]" for i, n in enumerate(notes, 1)) or "No spatial Sticky Notes."
+                number = int(arguments)
+                if not 1 <= number <= len(notes):
+                    raise ValueError("Choose a number from paths.")
+                return json.dumps(self.engine.read_spatial_path(**notes[number-1]), indent=2)
+            except (ValueError, KeyError, OSError) as exc:
+                return f"Cannot read spatial Sticky Note: {exc}"
 
         if action == "start":
             if self.engine.active:

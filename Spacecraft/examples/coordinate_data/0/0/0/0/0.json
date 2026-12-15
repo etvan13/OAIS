@@ -1,0 +1,117 @@
+{
+    "0 0 0 0 0 0": {
+        "messages": [
+            {
+                "coordinate": "0 0 0 0 0 0",
+                "title": "Welcome",
+                "message": "Use Universal to move, Radar to discover occupied branches, and Layer to follow the existing sample notes.",
+                "on_list": false,
+                "data": {}
+            }
+        ]
+    },
+    "1 0 0 0 0 0": {
+        "messages": [
+            {
+                "coordinate": "1 0 0 0 0 0",
+                "title": "First marker",
+                "message": "Linear, quadratic and cubic drives share their first step.",
+                "on_list": false,
+                "data": {}
+            }
+        ]
+    },
+    "4 0 0 0 0 0": {
+        "messages": [
+            {
+                "coordinate": "4 0 0 0 0 0",
+                "title": "Quadratic marker",
+                "message": "A quadratic drive from zero reaches this at step two.",
+                "on_list": false,
+                "data": {}
+            }
+        ]
+    },
+    "9 0 0 0 0 0": {
+        "messages": [
+            {
+                "coordinate": "9 0 0 0 0 0",
+                "title": "Quadratic marker",
+                "message": "Step three: nine.",
+                "on_list": false,
+                "data": {}
+            }
+        ]
+    },
+    "20 0 0 0 0 0": {
+        "objects": {
+            "sticky_note": [
+                {
+                    "storage": "ordered_coordinates_v1",
+                    "points": [
+                        "1 0 0 0 0 0",
+                        "1 1 0 0 0 0",
+                        "1 0 0 0 0 0",
+                        "9 0 0 0 0 0"
+                    ],
+                    "id": "Expedition",
+                    "type": "sticky_note",
+                    "coordinate": "20 0 0 0 0 0"
+                }
+            ]
+        }
+    },
+    "21 0 0 0 0 0": {
+        "objects": {
+            "sticky_note": [
+                {
+                    "storage": "base_spacecraft_v1",
+                    "layer": 1,
+                    "function": {
+                        "start": "0 0 0 0 0 0",
+                        "method": "quadratic",
+                        "scale": 1,
+                        "count": 4
+                    },
+                    "id": "Quadratic trail",
+                    "type": "sticky_note",
+                    "coordinate": "21 0 0 0 0 0"
+                }
+            ]
+        }
+    },
+    "22 0 0 0 0 0": {
+        "objects": {
+            "sticky_note": [
+                {
+                    "storage": "base_spacecraft_v1",
+                    "layer": 2,
+                    "points": [
+                        [
+                            "20 0 0 0 0 0",
+                            "Expedition"
+                        ],
+                        [
+                            "21 0 0 0 0 0",
+                            "Quadratic trail"
+                        ]
+                    ],
+                    "id": "Training",
+                    "type": "sticky_note",
+                    "coordinate": "22 0 0 0 0 0"
+                }
+            ]
+        }
+    },
+    "27 0 0 0 0 0": {
+        "messages": [
+            {
+                "coordinate": "27 0 0 0 0 0",
+                "title": "Cubic marker",
+                "message": "A cubic drive from zero reaches this at step three.",
+                "on_list": false,
+                "data": {}
+            }
+        ]
+    }
+}
